@@ -175,8 +175,99 @@ string solveStep4() {
     return result;
 }
 
+struct Node {
+    int freq;
+    int id;
+    char ch;
+
+    Node* left;
+    Node* right;
+    };
+
+    struct Compare {
+    bool operator()(Node* a, Node* b) {
+    if (a->freq != b->freq) {
+        return a->freq > b->freq;
+        }
+
+    return a->id > b->id;
+    }
+    };
+
+
+void generateCodes(Node* node, string code, map<char, string>& codes) {
+    if (node == nullptr) {
+        return;
+    }
+
+    if (node->left == nullptr && node->right == nullptr) {
+        codes[node->ch] = code;
+        return;
+    }
+
+    generateCodes(node->left, code + "0", codes);
+    generateCodes(node->right, code + "1", codes);
+}
  
-string solveStep5()  { /* s5_freq.txt            */ return ""; }
+
+string solveStep5() {
+    ifstream file("s5_freq.txt");
+
+    priority_queue<Node*, vector<Node*>, Compare> pq;
+
+    int ascii;
+    int freq;
+    int id = 0;
+
+    while (file >> ascii >> freq) {
+        Node* node = new Node();
+
+        node->freq = freq;
+        node->id = id++;
+        node->ch = (char)ascii;
+        node->left = nullptr;
+        node->right = nullptr;
+
+        pq.push(node);
+    }
+    if (pq.empty()) {
+    return "";
+    }
+
+
+    while (pq.size() > 1) {
+        Node* a = pq.top();
+        pq.pop();
+
+        Node* b = pq.top();
+        pq.pop();
+
+        Node* parent = new Node();
+
+        parent->freq = a->freq + b->freq;
+        parent->id = id++;
+        parent->ch = '\0';
+        parent->left = a;
+        parent->right = b;
+
+        pq.push(parent);
+    }
+
+
+
+
+    map<char, string> codes;
+    generateCodes(pq.top(), "", codes);
+
+    string answer = "";
+
+    for (auto item : codes) {
+        answer += item.second;
+    }
+
+    return answer;
+}
+
 string solveStep6()  { /* clue2_frequency_scroll.txt (in clue2.zip) */ return ""; }
 string solveStep7()  { /* s7_freq.txt            */ return ""; }
 string solveStep8()  { /* clue3_tree_map.txt     (in clue3.zip) */ return ""; }
