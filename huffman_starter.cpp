@@ -53,11 +53,129 @@ string onlyBits(const string& s) { string b; for (char c : s) if (c == '0' || c 
 // helper functions you need, write them above, and return the step's answer
 // (see "Your answer" in the handout). Reuse your earlier helpers - later steps
 // are built from earlier ones. Be ready to explain WHY you chose each structure.
+string solveStep1() {
+    string text = readFile("s1_text.txt");
 
-string solveStep1()  { /* s1_text.txt            */ return ""; }
-string solveStep2()  { /* s2_table.txt           */ return ""; }
-string solveStep3()  { /* clue1_codebook.txt     */ return ""; }
-string solveStep4()  { /* s4_queue.txt           */ return ""; }
+    map<char, int> freq;
+    for (int i = 0; i < text.length(); i++) {
+        freq[text[i]]++;
+    }
+
+    vector<char> chars;
+    vector<int> counts;
+    for (pair<char, int> item : freq) {
+        chars.push_back(item.first);
+        counts.push_back(item.second);
+    }
+
+    for (int i = 0; i < counts.size(); i++) {
+        for (int j = 0; j < counts.size() - 1; j++) {
+            bool shouldSwap = false;
+            if (counts[j] < counts[j + 1]) {
+                shouldSwap = true;
+            } else if (counts[j] == counts[j + 1] && chars[j] > chars[j + 1]) {
+                shouldSwap = true;
+            }
+
+            if (shouldSwap) {
+                swap(counts[j], counts[j + 1]);
+                swap(chars[j], chars[j + 1]);
+            }
+        }
+    }
+
+    string answer = "";
+    for (int i = 0; i < chars.size(); i++) {
+        answer += chars[i];
+    }
+
+    return answer;
+}
+
+
+
+string solveStep2() {
+    vector<string> parts = partsOf("s2_table.txt");
+
+    istringstream partA(parts[0]);
+    map<string, char> codeToChar;
+    int asciiVal;
+    string code;
+
+    while (partA >> asciiVal >> code) {
+        codeToChar[code] = (char)asciiVal;
+    }
+
+    string binary = onlyBits(parts[1]);
+
+    string decoded = "";
+    string current = "";
+    for (int i = 0; i < binary.length(); i++) {
+        current += binary[i];
+        if (codeToChar.count(current) > 0) {
+            decoded += codeToChar[current];
+            current = "";
+        }
+    }
+
+    return decoded;
+}
+
+
+string solveStep3() { vector<string> parts = partsOf("clue1_codebook.txt");
+
+    istringstream partA(parts[0]);
+    map<string, char> codeToChar;
+    int asciiVal;
+    string code;
+
+    while (partA >> asciiVal >> code) {
+        codeToChar[code] = (char)asciiVal;
+    }
+
+    string binary = onlyBits(parts[1]);
+
+    string decoded = "";
+    string current = "";
+    for (int i = 0; i < binary.length(); i++) {
+        current += binary[i];
+        if (codeToChar.count(current) > 0) {
+            decoded += codeToChar[current];
+            current = "";
+        }
+    }
+
+    return decoded;
+}
+    
+
+string solveStep4() {
+    using Item = pair<int, char>;
+    priority_queue<Item, vector<Item>, greater<Item>> pq;
+
+    ifstream file("s4_queue.txt");
+    string line;
+    while (getline(file, line)) {
+        if (line.empty() || line[0] == '#') continue;
+        stringstream ss(line);
+        int number;
+        char letter;
+        if (ss >> number >> letter) {
+            pq.push({number, letter});
+        }
+    }
+
+    string result = "";
+    while (!pq.empty()) {
+        Item smallest = pq.top();
+        result += smallest.second;
+        pq.pop();
+    }
+
+    return result;
+}
+
+ 
 string solveStep5()  { /* s5_freq.txt            */ return ""; }
 string solveStep6()  { /* clue2_frequency_scroll.txt (in clue2.zip) */ return ""; }
 string solveStep7()  { /* s7_freq.txt            */ return ""; }
