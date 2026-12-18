@@ -209,34 +209,6 @@ void generateCodes(Node* node, string code, map<char, string>& codes) {
     generateCodes(node->right, code + "1", codes);
 }
  
-<<<<<<< HEAD
-string solveStep5() {
-    istringstream file(readFile("s5_freq.txt"));
-
-
-    map<int, int> freqMap;
-    string line;
-    int ascii;
-    int freq;
-
-    while (getline(file, line)) {
-        if (line.empty() || line[0] == '#') continue;
-        stringstream ss(line);
-        if (ss >> ascii >> freq) {
-            freqMap[ascii] = freq;
-        }
-    }
-
-    priority_queue<Node*, vector<Node*>, Compare> pq;
-    int id = 0;
-
-    for (auto item : freqMap) {
-        Node* node = new Node();
-
-        node->freq = item.second;
-        node->id = id++;
-        node->ch = (char)item.first;
-=======
 
 string solveStep5() {
     ifstream file("s5_freq.txt");
@@ -253,25 +225,16 @@ string solveStep5() {
         node->freq = freq;
         node->id = id++;
         node->ch = (char)ascii;
->>>>>>> 19cf8d744303838fdbf6a6fc9088472b18a63e9b
         node->left = nullptr;
         node->right = nullptr;
 
         pq.push(node);
     }
-<<<<<<< HEAD
 
     if (pq.empty()) {
         return "";
     }
 
-=======
-    if (pq.empty()) {
-    return "";
-    }
-
-
->>>>>>> 19cf8d744303838fdbf6a6fc9088472b18a63e9b
     while (pq.size() > 1) {
         Node* a = pq.top();
         pq.pop();
@@ -290,12 +253,6 @@ string solveStep5() {
         pq.push(parent);
     }
 
-<<<<<<< HEAD
-=======
-
-
-
->>>>>>> 19cf8d744303838fdbf6a6fc9088472b18a63e9b
     map<char, string> codes;
     generateCodes(pq.top(), "", codes);
 
@@ -308,7 +265,6 @@ string solveStep5() {
     return answer;
 }
 
-<<<<<<< HEAD
 string solveStep6() {
     vector<string> parts = partsOf("clue2_frequency_scroll.txt");
 
@@ -386,10 +342,101 @@ string solveStep6() {
     return decoded;
 }
 
-=======
-string solveStep6()  { /* clue2_frequency_scroll.txt (in clue2.zip) */ return ""; }
->>>>>>> 19cf8d744303838fdbf6a6fc9088472b18a63e9b
-string solveStep7()  { /* s7_freq.txt            */ return ""; }
+void  serializeTree(Node* node, string& result) {
+    if (node == nullptr) {
+        return ;
+
+    }
+
+    if (node-> left == nullptr && node->right == nullptr) {
+        result += '1';
+
+        int ascii = (unsigned char)node->ch;
+
+        for (int i = 7; i >= 0; i--) {
+            result = ((ascii >> i) & 1) + '0';
+        }
+    }
+   
+    else {
+        result += '0';
+
+        serializeTree(node->left, result);
+        serializeTree(node->right, result);
+    }
+}
+
+string solveStep7()  {  
+    vector <string> parts = partsOf("s7_freq.txt");
+    istringstream input(parts[0]);
+
+    map <int, int> freqMap;
+
+    string line;
+    int ascii;
+    int freq;
+
+    while (getline(input, line)) {
+        if (line.empty() || line[0] == '#') {
+            continue;
+        }
+
+        stringstream ss(line);
+        
+        if (ss >> ascii >> freq) {
+            freqMap[ascii] = freq;
+        }
+    }
+        priority_queue<Node*, vector<Node*>, Compare> pq;
+
+    int id = 0;
+
+    for (auto item : freqMap) {
+
+        Node* node = new Node();
+
+        node->freq = item.second;
+        node->id = id++;
+        node->ch = (char)item.first;
+
+        node->left = nullptr;
+        node->right = nullptr;
+
+        pq.push(node);
+    }
+
+    if (pq.empty()) {
+        return "";
+    }
+
+
+    while (pq.size() > 1) {
+
+        Node* a = pq.top();
+        pq.pop();
+
+        Node* b = pq.top();
+        pq.pop();
+
+        Node* parent = new Node();
+
+        parent->freq = a->freq + b->freq;
+        parent->id = id++;
+        parent->ch = '\0';
+
+        parent->left = a;
+        parent->right = b;
+
+        pq.push(parent);
+    }
+
+    string result = "";
+
+    serializeTree(pq.top(), result);
+
+    return result;
+
+}
 string solveStep8()  { /* clue3_tree_map.txt     (in clue3.zip) */ return ""; }
 string solveStep9()  { /* s9_bits.txt            */ return ""; }
 string solveStep10() { /* clue4_sealed_box.huff  (in clue4.zip) */ return ""; }
