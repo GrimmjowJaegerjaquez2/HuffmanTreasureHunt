@@ -209,6 +209,7 @@ void generateCodes(Node* node, string code, map<char, string>& codes) {
     generateCodes(node->right, code + "1", codes);
 }
  
+<<<<<<< HEAD
 string solveStep5() {
     istringstream file(readFile("s5_freq.txt"));
 
@@ -235,16 +236,42 @@ string solveStep5() {
         node->freq = item.second;
         node->id = id++;
         node->ch = (char)item.first;
+=======
+
+string solveStep5() {
+    ifstream file("s5_freq.txt");
+
+    priority_queue<Node*, vector<Node*>, Compare> pq;
+
+    int ascii;
+    int freq;
+    int id = 0;
+
+    while (file >> ascii >> freq) {
+        Node* node = new Node();
+
+        node->freq = freq;
+        node->id = id++;
+        node->ch = (char)ascii;
+>>>>>>> 19cf8d744303838fdbf6a6fc9088472b18a63e9b
         node->left = nullptr;
         node->right = nullptr;
 
         pq.push(node);
     }
+<<<<<<< HEAD
 
     if (pq.empty()) {
         return "";
     }
 
+=======
+    if (pq.empty()) {
+    return "";
+    }
+
+
+>>>>>>> 19cf8d744303838fdbf6a6fc9088472b18a63e9b
     while (pq.size() > 1) {
         Node* a = pq.top();
         pq.pop();
@@ -263,6 +290,12 @@ string solveStep5() {
         pq.push(parent);
     }
 
+<<<<<<< HEAD
+=======
+
+
+
+>>>>>>> 19cf8d744303838fdbf6a6fc9088472b18a63e9b
     map<char, string> codes;
     generateCodes(pq.top(), "", codes);
 
@@ -275,6 +308,7 @@ string solveStep5() {
     return answer;
 }
 
+<<<<<<< HEAD
 string solveStep6() {
     vector<string> parts = partsOf("clue2_frequency_scroll.txt");
 
@@ -352,6 +386,9 @@ string solveStep6() {
     return decoded;
 }
 
+=======
+string solveStep6()  { /* clue2_frequency_scroll.txt (in clue2.zip) */ return ""; }
+>>>>>>> 19cf8d744303838fdbf6a6fc9088472b18a63e9b
 string solveStep7()  { /* s7_freq.txt            */ return ""; }
 string solveStep8()  { /* clue3_tree_map.txt     (in clue3.zip) */ return ""; }
 string solveStep9()  { /* s9_bits.txt            */ return ""; }
