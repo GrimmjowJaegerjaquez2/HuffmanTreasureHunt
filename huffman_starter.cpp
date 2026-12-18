@@ -175,9 +175,183 @@ string solveStep4() {
     return result;
 }
 
+struct Node {
+    int freq;
+    int id;
+    char ch;
+
+    Node* left;
+    Node* right;
+    };
+
+    struct Compare {
+    bool operator()(Node* a, Node* b) {
+    if (a->freq != b->freq) {
+        return a->freq > b->freq;
+        }
+
+    return a->id > b->id;
+    }
+    };
+
+
+void generateCodes(Node* node, string code, map<char, string>& codes) {
+    if (node == nullptr) {
+        return;
+    }
+
+    if (node->left == nullptr && node->right == nullptr) {
+        codes[node->ch] = code;
+        return;
+    }
+
+    generateCodes(node->left, code + "0", codes);
+    generateCodes(node->right, code + "1", codes);
+}
  
-string solveStep5()  { /* s5_freq.txt            */ return ""; }
-string solveStep6()  { /* clue2_frequency_scroll.txt (in clue2.zip) */ return ""; }
+string solveStep5() {
+    istringstream file(readFile("s5_freq.txt"));
+
+
+    map<int, int> freqMap;
+    string line;
+    int ascii;
+    int freq;
+
+    while (getline(file, line)) {
+        if (line.empty() || line[0] == '#') continue;
+        stringstream ss(line);
+        if (ss >> ascii >> freq) {
+            freqMap[ascii] = freq;
+        }
+    }
+
+    priority_queue<Node*, vector<Node*>, Compare> pq;
+    int id = 0;
+
+    for (auto item : freqMap) {
+        Node* node = new Node();
+
+        node->freq = item.second;
+        node->id = id++;
+        node->ch = (char)item.first;
+        node->left = nullptr;
+        node->right = nullptr;
+
+        pq.push(node);
+    }
+
+    if (pq.empty()) {
+        return "";
+    }
+
+    while (pq.size() > 1) {
+        Node* a = pq.top();
+        pq.pop();
+
+        Node* b = pq.top();
+        pq.pop();
+
+        Node* parent = new Node();
+
+        parent->freq = a->freq + b->freq;
+        parent->id = id++;
+        parent->ch = '\0';
+        parent->left = a;
+        parent->right = b;
+
+        pq.push(parent);
+    }
+
+    map<char, string> codes;
+    generateCodes(pq.top(), "", codes);
+
+    string answer = "";
+
+    for (auto item : codes) {
+        answer += item.second;
+    }
+
+    return answer;
+}
+
+string solveStep6() {
+    vector<string> parts = partsOf("clue2_frequency_scroll.txt");
+
+    istringstream partA(parts[0]);
+    map<int, int> freqMap;
+    string line;
+    int ascii;
+    int freq;
+
+    while (getline(partA, line)) {
+        if (line.empty() || line[0] == '#') continue;
+        stringstream ss(line);
+        if (ss >> ascii >> freq) {
+            freqMap[ascii] = freq;
+        }
+    }
+
+    priority_queue<Node*, vector<Node*>, Compare> pq;
+    int id = 0;
+
+    for (auto item : freqMap) {
+        Node* node = new Node();
+
+        node->freq = item.second;
+        node->id = id++;
+        node->ch = (char)item.first;
+        node->left = nullptr;
+        node->right = nullptr;
+
+        pq.push(node);
+    }
+
+    if (pq.empty()) {
+        return "";
+    }
+
+    while (pq.size() > 1) {
+        Node* a = pq.top();
+        pq.pop();
+
+        Node* b = pq.top();
+        pq.pop();
+
+        Node* parent = new Node();
+
+        parent->freq = a->freq + b->freq;
+        parent->id = id++;
+        parent->ch = '\0';
+        parent->left = a;
+        parent->right = b;
+
+        pq.push(parent);
+    }
+
+    map<char, string> charToCode;
+    generateCodes(pq.top(), "", charToCode);
+
+    map<string, char> codeToChar;
+    for (auto item : charToCode) {
+        codeToChar[item.second] = item.first;
+    }
+
+    string binary = onlyBits(parts[1]);
+
+    string decoded = "";
+    string current = "";
+    for (int i = 0; i < binary.length(); i++) {
+        current += binary[i];
+        if (codeToChar.count(current) > 0) {
+            decoded += codeToChar[current];
+            current = "";
+        }
+    }
+
+    return decoded;
+}
+
 string solveStep7()  { /* s7_freq.txt            */ return ""; }
 string solveStep8()  { /* clue3_tree_map.txt     (in clue3.zip) */ return ""; }
 string solveStep9()  { /* s9_bits.txt            */ return ""; }
